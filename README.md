@@ -51,6 +51,9 @@ Provides a routed skill framework for TIA Portal engineering automation: Siemens
 
 The plugin registers [Siemens Docs MCP](https://github.com/Czarnak/siemens-docs-mcp) (`siemens-docs`) for live search and reading of `docs.tia.siemens.cloud`. It starts via `uvx siemens-docs-mcp`, so [uv](https://docs.astral.sh/uv/) must be on `PATH` (it fetches Python 3.11+ as needed).
 
+You do not have to install the server yourself. If you prefer your own copy, see
+[Using a standalone Siemens Docs MCP](#using-a-standalone-siemens-docs-mcp).
+
 ### For Python TIA Scripting
 
 - TIA Scripting Python V1.4.3 downloaded from Siemens Industry Online Support
@@ -172,6 +175,54 @@ All clients share the same `skills/` content. Claude Code and Codex retain their
 client-specific manifests and `.mcp.json`; no skills need to be copied. The plugin
 bundles the Siemens documentation server, not a live TIA Portal connection.
 
+
+### Using a standalone Siemens Docs MCP
+
+The bundled server needs only uv, and it also works in cloud sessions. Install
+[Siemens Docs MCP](https://github.com/Czarnak/siemens-docs-mcp) separately if you
+want to choose when it updates, change its settings, or use it in agents without
+this plugin:
+
+```powershell
+uv tool install siemens-docs-mcp
+siemens-docs-setup
+```
+
+`siemens-docs-setup` (version 0.3.0 or later) adds the server to the agents you
+tick. Then make sure that only your copy runs. The plugin's skills keep working.
+
+**Claude Code** runs both copies, so the agent sees every tool twice. Turn the
+bundled one off in one of these ways:
+
+- For one project: run `/mcp`, select `plugin:totally-integrated-claude:siemens-docs`
+  and disable it.
+- For all projects: add this to `~/.claude/settings.json` and restart Claude Code.
+  It blocks only this exact command, so your own copy still runs.
+
+  ```json
+  {
+    "deniedMcpServers": [
+      { "serverCommand": ["uvx", "siemens-docs-mcp"] }
+    ]
+  }
+  ```
+
+**Codex** needs no change. Your `siemens-docs` entry in `~/.codex/config.toml`
+replaces the bundled one.
+
+**GitHub Copilot CLI** does the opposite: the bundled server replaces an entry of
+the same name. Leave Copilot unticked in `siemens-docs-setup`, add your copy under
+another name, then disable the bundled one. `siemens-docs-setup --print` shows the
+path to use:
+
+```powershell
+copilot mcp add siemens-docs-local -- C:\Users\you\.local\bin\siemens-docs-mcp.exe
+copilot mcp disable siemens-docs
+```
+
+**VS Code** also reads the Copilot config in `~/.copilot/mcp-config.json`, so use
+another name for your copy there too. Then run **MCP: List Servers** from the
+Command Palette, select the plugin's `siemens-docs` and disable it.
 
 ---
 
